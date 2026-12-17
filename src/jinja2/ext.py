@@ -735,7 +735,7 @@ class _CommentFinder:
                     except ValueError:
                         continue
                     if prefix in self.comment_tags:
-                        return [comment.rstrip()]
+                        return [token_value.strip()]
             return []
         finally:
             self.offset = offset

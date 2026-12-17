@@ -450,10 +450,37 @@ class TestInternationalization:
         assert list(
             babel_extract(source, ("gettext", "ngettext", "_"), ["trans", ":"], {})
         ) == [
-            (3, "gettext", "Hello World", ["first"]),
-            (4, "gettext", "Hello World", ["second"]),
-            (6, "ngettext", ("%(users)s user", "%(users)s users", None), ["third"]),
+            (3, "gettext", "Hello World", ["trans first"]),
+            (4, "gettext", "Hello World", ["trans second"]),
+            (6, "ngettext", ("%(users)s user", "%(users)s users", None), [": third"]),
         ]
+
+    def test_comment_extract_strip_comment_tags(self):
+        from babel.messages.extract import extract
+
+        from jinja2.ext import babel_extract
+
+        source = b'{# Translators: Same note #}\n{{ _("Probe") }}\n'
+
+        extracted_keep = list(
+            extract(
+                babel_extract,
+                BytesIO(source),
+                comment_tags=["Translators:"],
+                strip_comment_tags=False,
+            )
+        )
+        assert extracted_keep[0][2] == ["Translators: Same note"]
+
+        extracted_strip = list(
+            extract(
+                babel_extract,
+                BytesIO(source),
+                comment_tags=["Translators:"],
+                strip_comment_tags=True,
+            )
+        )
+        assert extracted_strip[0][2] == ["Same note"]
 
     def test_extract_context(self):
         from jinja2.ext import babel_extract
